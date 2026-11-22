@@ -29,7 +29,7 @@ The rule becomes: **if he moved, you're needed. Otherwise, glance when you like.
 |---|---|---|
 | **Ambient only works if you look** | Full-screen apps hide the menu bar. A second monitor may have the menu bar you're not facing. | Break-out covers Blocked. Finished is allowed to be missed. The glance test measures how often. |
 | **Pose changes are easy to miss** | Peripheral vision notices motion, not a still change. | Accepted for Working and Finished. That's the point: they shouldn't pull your eye. |
-| **Poses must read at 26 × 19 pt** | Three states in a tiny icon. Subtle differences vanish at menu bar size. | First drafts built in `MenuBarIcon.swift`. Waiting and Sheepish look alike at real size. Check A1. **Mark to redesign if needed.** |
+| **Poses must read at 26 × 19 pt** | Three states in a tiny icon. Subtle differences vanish at menu bar size. | First drafts built in `MenuBarIcon.swift`. Sheepish redrawn after Mark found it too like Waiting. Check A1. **Mark to redesign if needed.** |
 | **What does Failed do?** | Spec 002 hangs him with a "!" sign. That's motion for a state you can't rush to fix, e.g. `rate_limit`. | **Decided: ambient.** Sheepish pose in the burrow. The reason shows in the menu's session list, since there's no card without a drop. |
 | **Blinking icon (Spec 004 change 7)** | A blink is repeated motion with nothing new to say. It breaks the rule. | **Decided: not built.** |
 | **Break-out may annoy** | A creature appearing on your screen is the loudest thing the app does. | Off by default. Once per Blocked. Only when the menu bar can't be seen. |
@@ -42,7 +42,7 @@ The rule becomes: **if he moved, you're needed. Otherwise, glance when you like.
 | Nothing running | **Empty:** the hole, nobody home | Hidden |
 | Working | **Digging:** squinting eyes looking down, soil thrown up | Hidden |
 | Finished | **Waiting:** eyes wide and looking out, snout over the lip | Hidden |
-| Failed | **Sheepish:** droopy eye, sweat drop | Hidden. Reason in the menu |
+| Failed | **Sheepish:** eyes squeezed shut, snout hidden, big blue sweat drop. No white eyes or snout, so it can't be mistaken for Waiting | Hidden. Reason in the menu |
 | Blocked | The empty hole with the rope, as Spec 003 | **Hanging** with "?" sign, as today |
 
 - **Priority:** Blocked > Failed > Finished > Working > Nothing. Same as Spec 002.

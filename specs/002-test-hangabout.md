@@ -226,7 +226,7 @@ Run with `sandbox-002`. Use "yes, once" on every permission prompt, never "alway
 | T7 | Two sandbox sessions, both prompt | One Snuffler, card says "+1 more waiting" |
 | T8 | Turn on Reduce motion in System Settings, repeat T2 | Snuffler appears and leaves without any movement |
 | T9 | ⌃⌥H while Snuffler is hanging | Hides at once. Press again, he's back |
-| T10 | Debug › Simulate Failed | Icon goes Sheepish (droopy eye, sweat drop). No hanging. Changed by Spec 007 |
+| T10 | Debug › Simulate Failed | Icon goes Sheepish (eyes shut, sweat drop). No hanging. Changed by Spec 007 |
 | T11 | Prompt finishes normally with no permission needed | No hanging. Icon shows Waiting, cleared when you open the menu. Changed by Spec 007 |
 | T12 | Full-screen app in front, trigger T3 | Snuffler shows over the full-screen app, or logged as a known issue |
 | T13 | Quit the app, use Claude Code in the sandbox | Claude Code works normally. Non-blocking hook errors are expected; nothing blocks or hangs |

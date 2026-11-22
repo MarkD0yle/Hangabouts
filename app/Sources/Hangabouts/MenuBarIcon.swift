@@ -89,30 +89,26 @@ enum MenuBarIcon {
         drawSnout(y: 73, scale: 1.12)
     }
 
-    /// Something went wrong: the big eye droops under a heavy lid, the small eye looks away, a sweat drop.
+    /// Something went wrong: he has sunk low in the hole, eyes squeezed shut, snout hidden, a big sweat drop.
+    /// Kept unlike Waiting on purpose: no white eyes and no yellow snout, so the two can't be confused at menu bar size.
     private static func drawSheepish() {
-        NSColor.white.setFill()
-        NSBezierPath(ovalIn: circle(40, 55, 9.5)).fill()
-        NSBezierPath(ovalIn: circle(61, 56, 6.5)).fill()
-        dark.setFill()
-        NSBezierPath(ovalIn: circle(38, 58, 5)).fill()
-        NSBezierPath(ovalIn: circle(58, 58, 3.4)).fill()
-        // Heavy lid over the top half of the big eye, in his fur colour.
-        NSGraphicsContext.saveGraphicsState()
-        NSBezierPath(ovalIn: circle(40, 55, 9.5)).addClip()
-        fur.setFill()
-        NSRect(x: 28, y: 43, width: 24, height: 11).fill()
-        NSGraphicsContext.restoreGraphicsState()
+        // Eyes squeezed shut: white arcs, curving down, low in the hole.
+        NSColor.white.setStroke()
+        for (cx, cy, r, w) in [(39, 62, 8.5, 4.2), (61, 63, 6, 3.4)] as [(CGFloat, CGFloat, CGFloat, CGFloat)] {
+            let lid = NSBezierPath()
+            lid.appendArc(withCenter: NSPoint(x: cx, y: cy), radius: r, startAngle: 200, endAngle: 340)
+            lid.lineWidth = w
+            lid.lineCapStyle = .round
+            lid.stroke()
+        }
 
-        drawSnout(y: 78, scale: 1)
-
-        // Sweat drop on the right of his head, inside the opening.
+        // A big sweat drop, up and to the right, over the back rim: the one patch of blue in any pose.
         let drop = NSBezierPath()
-        drop.move(to: NSPoint(x: 72, y: 40))
-        drop.curve(to: NSPoint(x: 72, y: 54), controlPoint1: NSPoint(x: 66, y: 48), controlPoint2: NSPoint(x: 66, y: 54))
-        drop.curve(to: NSPoint(x: 72, y: 40), controlPoint1: NSPoint(x: 78, y: 54), controlPoint2: NSPoint(x: 78, y: 48))
+        drop.move(to: NSPoint(x: 76, y: 22))
+        drop.curve(to: NSPoint(x: 76, y: 48), controlPoint1: NSPoint(x: 66, y: 36), controlPoint2: NSPoint(x: 66, y: 48))
+        drop.curve(to: NSPoint(x: 76, y: 22), controlPoint1: NSPoint(x: 86, y: 48), controlPoint2: NSPoint(x: 86, y: 36))
         drop.close()
-        drop.lineWidth = 1.2
+        drop.lineWidth = 1.8
         sweat.setFill()
         drop.fill()
         soilEdge.setStroke()

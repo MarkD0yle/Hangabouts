@@ -17,13 +17,13 @@ enum SessionState: String {
         }
     }
 
-    /// Failed > Needs you > Done > Working.
+    /// Needs you > Failed > Done > Working (Spec 007: Blocked is the only state that moves, so it wins).
     var priority: Int {
         switch self {
         case .working: return 0
         case .done: return 1
-        case .needsYou: return 2
-        case .failed: return 3
+        case .failed: return 2
+        case .needsYou: return 3
         }
     }
 }
@@ -40,6 +40,8 @@ struct Session {
     var hostApp: String?
     /// When the session entered its current state. Picks the oldest when several need you.
     var since: Date
+    /// Done, and you've opened the menu since. The icon stops showing Waiting for it (Spec 007).
+    var seen = false
 
     /// Last part of `cwd`, e.g. "sandbox-002".
     var folderName: String {
@@ -99,9 +101,39 @@ final class SessionStore {
         }
     }
 
-    /// Sessions that are Needs you or Failed, besides the one Snuffler speaks for.
+    /// Sessions that need you, besides the one Snuffler speaks for. Failed is ambient now (Spec 007), so it isn't counted.
     var othersWaiting: Int {
-        max(0, sessions.values.filter { $0.state == .needsYou || $0.state == .failed }.count - 1)
+        max(0, sessions.values.filter { $0.state == .needsYou }.count - 1)
+    }
+
+    /// The burrow icon's pose when Snuffler isn't hanging under it (Spec 007).
+    /// Failed > Waiting > Digging > Empty. A session that needs you counts as Waiting: that happens
+    /// only while he's hidden for 10 minutes or has broken out onto another screen.
+    var iconPose: MenuBarIcon.Pose {
+        var pose = MenuBarIcon.Pose.empty
+        for session in sessions.values {
+            let p: MenuBarIcon.Pose
+            switch session.state {
+            case .failed: p = .sheepish
+            case .needsYou: p = .waiting
+            case .done: p = session.seen ? .empty : .waiting
+            case .working: p = .digging
+            }
+            if MenuBarIcon.Pose.allCases.firstIndex(of: p)! > MenuBarIcon.Pose.allCases.firstIndex(of: pose)! { pose = p }
+        }
+        return pose
+    }
+
+    /// You opened the menu, so you've seen every finished session. Returns true if anything changed.
+    @discardableResult
+    func markFinishedSeen() -> Bool {
+        var changed = false
+        for (id, session) in sessions where session.state == .done && !session.seen {
+            sessions[id]?.seen = true
+            changed = true
+        }
+        if changed { onChange?() }
+        return changed
     }
 
     /// Remembers which app a session lives in. Not worth an `onChange`: nothing on screen shows it.
@@ -184,7 +216,10 @@ final class SessionStore {
         }
 
         if let next {
-            if next.state != session.state { session.since = event.receivedAt }
+            if next.state != session.state {
+                session.since = event.receivedAt
+                session.seen = false
+            }
             session.state = next.state
             session.reason = next.reason
             session.blocked = blocked
@@ -220,6 +255,14 @@ final class SessionStore {
         )
         onChange?()
         return true
+    }
+
+    /// Debug › Simulate Failed, Simulate Done, Simulate Working. Puts the debug session in that state.
+    func simulate(_ state: SessionState, reason: String? = nil) {
+        sessions[SessionStore.debugSessionID] = Session(
+            id: SessionStore.debugSessionID, state: state, reason: reason, cwd: "debug", since: Date()
+        )
+        onChange?()
     }
 
     /// Debug › Clear all. Forgets every session, real ones too. They come back on their next event.

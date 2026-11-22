@@ -1,11 +1,16 @@
 import AppKit
 
 /// Draws the menu bar icon in code. The icon is Snuffler's burrow: the hole he drops out of.
-/// - Resting: his eyes and nose peek out of the hole.
+/// Spec 007: the icon is ambient. Its pose shows the state; only Blocked makes him move.
+/// - Empty: nothing running. The hole, nobody home.
+/// - Digging: a session is working. Eyes down, soil flying.
+/// - Waiting: a session finished and is waiting for you. Eyes wide, looking out, snout over the lip.
+/// - Sheepish: a session failed. Droopy eye, sweat drop.
 /// - Hanging: the hole is empty, and the swing's rope runs from it down to the creature panel.
 /// The art is 26 pt wide, as large as the menu bar's height allows, in an image as tall as the menu bar.
 /// Coordinates below are in a 100×100 grid, y down. The hole (not the grid) is centred vertically.
 /// Reference drawings with the same grid: design/burrow-icon-resting.svg and design/burrow-icon-hanging.svg.
+/// The four poses are first drafts (Spec 007 M1), drawn from the resting icon. Mark may redesign them.
 enum MenuBarIcon {
     static let artSize: CGFloat = 26
     private static let holeCentreY: CGFloat = 54
@@ -17,28 +22,111 @@ enum MenuBarIcon {
     private static let pebble = color(0x8B8478)
     private static let dark = color(0x1A0E06)
     private static let fur = color(0xEDB547)
+    private static let sweat = color(0x8FD3F4)
 
-    /// Resting: Snuffler is at home. His uneven eyes and his nose show in the dark.
-    static func resting(barHeight: CGFloat) -> NSImage {
+    /// The icon's ambient poses (Spec 007). Swapped instantly: no transition, no blink.
+    enum Pose: String, CaseIterable {
+        case empty, digging, waiting, sheepish
+
+        var menuLabel: String {
+            switch self {
+            case .empty: return "Empty (nothing running)"
+            case .digging: return "Digging (working)"
+            case .waiting: return "Waiting (finished)"
+            case .sheepish: return "Sheepish (failed)"
+            }
+        }
+    }
+
+    static func image(_ pose: Pose, barHeight: CGFloat) -> NSImage {
         image(barHeight: barHeight) { _ in
             drawHole()
-
-            // Big eye (the monocle eye) and small eye.
-            NSColor.white.setFill()
-            NSBezierPath(ovalIn: circle(40, 53, 9.5)).fill()
-            NSBezierPath(ovalIn: circle(61, 54, 6.5)).fill()
-            dark.setFill()
-            NSBezierPath(ovalIn: circle(42, 54.5, 5)).fill()
-            NSBezierPath(ovalIn: circle(62, 55, 3.4)).fill()
-
-            // The tip of his snout rests on the front lip of the hole.
-            soilEdge.setFill()
-            NSBezierPath(ovalIn: oval(51, 76, 12.5, 11)).fill()
-            fur.setFill()
-            NSBezierPath(ovalIn: oval(51, 76, 9, 7.5)).fill()
-            dark.setFill()
-            NSBezierPath(ovalIn: oval(51, 79, 5, 3.6)).fill()
+            switch pose {
+            case .empty: break
+            case .digging: drawDigging()
+            case .waiting: drawWaiting()
+            case .sheepish: drawSheepish()
+            }
         }
+    }
+
+    // MARK: - Poses
+
+    /// Head down, hard at work: squinting eyes looking down, snout out of sight, soil thrown up over the hole.
+    private static func drawDigging() {
+        // Squinting eyes: white slits, pupils at the bottom.
+        NSColor.white.setFill()
+        NSBezierPath(ovalIn: oval(40, 58, 9.5, 4.5)).fill()
+        NSBezierPath(ovalIn: oval(61, 59, 6.5, 3.2)).fill()
+        dark.setFill()
+        NSBezierPath(ovalIn: oval(41, 60, 5, 2.6)).fill()
+        NSBezierPath(ovalIn: oval(61.5, 60.5, 3.4, 1.8)).fill()
+
+        // Soil flying out of the hole, above the back rim.
+        for (x, y, r) in [(34, 26, 4.2), (63, 22, 3.6), (49, 12, 3), (76, 31, 2.4)] as [(CGFloat, CGFloat, CGFloat)] {
+            let clod = NSBezierPath(ovalIn: circle(x, y, r))
+            clod.lineWidth = 1.4
+            soilDark.setFill() // darker than the rim, so the clods stand out against it
+            clod.fill()
+            soilEdge.setStroke()
+            clod.stroke()
+        }
+    }
+
+    /// Finished and waiting for you: eyes wide, pupils up and looking out, snout raised over the front lip.
+    private static func drawWaiting() {
+        NSColor.white.setFill()
+        NSBezierPath(ovalIn: circle(40, 50, 10.5)).fill()
+        NSBezierPath(ovalIn: circle(61, 51, 7.5)).fill()
+        dark.setFill()
+        NSBezierPath(ovalIn: circle(41, 47, 5.5)).fill()
+        NSBezierPath(ovalIn: circle(61.5, 48.5, 3.8)).fill()
+        // Catchlights, so the eyes read as bright and alert.
+        NSColor.white.setFill()
+        NSBezierPath(ovalIn: circle(39.5, 45.5, 1.8)).fill()
+        NSBezierPath(ovalIn: circle(60.5, 47.5, 1.3)).fill()
+
+        drawSnout(y: 73, scale: 1.12)
+    }
+
+    /// Something went wrong: the big eye droops under a heavy lid, the small eye looks away, a sweat drop.
+    private static func drawSheepish() {
+        NSColor.white.setFill()
+        NSBezierPath(ovalIn: circle(40, 55, 9.5)).fill()
+        NSBezierPath(ovalIn: circle(61, 56, 6.5)).fill()
+        dark.setFill()
+        NSBezierPath(ovalIn: circle(38, 58, 5)).fill()
+        NSBezierPath(ovalIn: circle(58, 58, 3.4)).fill()
+        // Heavy lid over the top half of the big eye, in his fur colour.
+        NSGraphicsContext.saveGraphicsState()
+        NSBezierPath(ovalIn: circle(40, 55, 9.5)).addClip()
+        fur.setFill()
+        NSRect(x: 28, y: 43, width: 24, height: 11).fill()
+        NSGraphicsContext.restoreGraphicsState()
+
+        drawSnout(y: 78, scale: 1)
+
+        // Sweat drop on the right of his head, inside the opening.
+        let drop = NSBezierPath()
+        drop.move(to: NSPoint(x: 72, y: 40))
+        drop.curve(to: NSPoint(x: 72, y: 54), controlPoint1: NSPoint(x: 66, y: 48), controlPoint2: NSPoint(x: 66, y: 54))
+        drop.curve(to: NSPoint(x: 72, y: 40), controlPoint1: NSPoint(x: 78, y: 54), controlPoint2: NSPoint(x: 78, y: 48))
+        drop.close()
+        drop.lineWidth = 1.2
+        sweat.setFill()
+        drop.fill()
+        soilEdge.setStroke()
+        drop.stroke()
+    }
+
+    /// The tip of his snout on the front lip of the hole. `y` is its centre.
+    private static func drawSnout(y: CGFloat, scale s: CGFloat) {
+        soilEdge.setFill()
+        NSBezierPath(ovalIn: oval(51, y, 12.5 * s, 11 * s)).fill()
+        fur.setFill()
+        NSBezierPath(ovalIn: oval(51, y, 9 * s, 7.5 * s)).fill()
+        dark.setFill()
+        NSBezierPath(ovalIn: oval(51, y + 3 * s, 5 * s, 3.6 * s)).fill()
     }
 
     /// Hanging: the empty hole, with the swing's rope running from inside it to the bottom of the

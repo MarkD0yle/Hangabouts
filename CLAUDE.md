@@ -13,10 +13,10 @@ Each spec's header holds its true state. `README.md` has the summary table. Upda
 - **Spec 001** (`specs/001-hook-reliability.md`): tests whether Claude Code hook events are reliable. The human runs it. Ready to run.
 - **Spec 002** (`specs/002-test-hangabout.md`): build the test app in `app/`. You build it, milestone by milestone (M1 to M5). Stop after each milestone so the human can run it. M1 to M4 are merged. M5, polish for the test, is next.
 - **Spec 003** (`specs/003-snuffler-character.md`): Snuffler as a 3D character with a burrow icon. Built and merged. The human hasn't run its checks yet.
-- **Spec 004** (`specs/004-snuffler-motion-and-fur.md`): physics swing, fur, messy burrow, rope. Built, except the blinking icon. That waits on the human's decision. Don't build it until asked.
+- **Spec 004** (`specs/004-snuffler-motion-and-fur.md`): physics swing, fur, messy burrow, rope. Built. The blinking icon was dropped by Spec 007.
 - **Spec 005** (`specs/005-readme.md`): what `README.md` must hold. Follow it when you edit the README.
 - **Spec 006** (`specs/006-snuffler-metal.md`): Snuffler drawn by Metal instead of a web page. No WebKit in the app. Built and merged, M1 to M5. The human hasn't run its on-screen checks yet. `app/scripts/compare-renderers/` and `app/scripts/compare-motion/run.sh` check the Metal version against the old page.
-- **Spec 007** (`specs/007-ambient-by-default.md`): Snuffler as an ambient display. Working and Finished are icon poses only; only Blocked moves. Draft. It changes Spec 002 M5 (no Done badge) and Spec 004 change 7. Don't build M5's Done badge or the blinking icon until Mark settles its open questions.
+- **Spec 007** (`specs/007-ambient-by-default.md`): Snuffler as an ambient display. Working, Finished and Failed are icon poses; only Blocked moves. Built, M1 to M3, with first-draft poses. The human hasn't run its checks. It replaced Spec 002 M5's Done badge and Failed drop, and dropped Spec 004's blinking icon.
 
 When building Spec 002:
 - `KICKOFF.md` and `KICKOFF-M2.md` are the briefs for M1 and M2, both built. Read them for the known traps, not for what to build next.

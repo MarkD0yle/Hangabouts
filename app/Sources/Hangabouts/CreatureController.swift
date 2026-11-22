@@ -21,8 +21,15 @@ final class CreatureController: NSObject {
     private var shown: Pose?    // what the view was last told to show
     private var climbing = false
 
-    /// Called with `true` when Snuffler drops and `false` once he has climbed back.
-    /// The app delegate swaps the menu bar icon between his head and his burrow.
+    /// Break-out (Spec 007): he hangs from the top of this screen instead of under the icon.
+    /// `top` is the y his ropes hang from. Cleared once he climbs with nothing left to show.
+    private var breakOut: (screen: NSRect, top: CGFloat)?
+    /// He is climbing so he can drop again somewhere else.
+    private var relocating = false
+
+    /// Called with `true` when Snuffler drops under the icon and `false` once he has climbed back
+    /// or hangs somewhere else (break-out). The app delegate swaps the icon between his burrow's
+    /// ambient pose and the empty hole with the rope.
     var onHangingChanged: ((Bool) -> Void)?
 
     /// Called when Snuffler is clicked (or activated from the keyboard or by accessibility).
@@ -120,7 +127,7 @@ final class CreatureController: NSObject {
             panel.orderFrontRegardless() // never makeKey: focus must stay where it is
             isShowing = true
             shown = pose
-            onHangingChanged?(true)
+            onHangingChanged?(breakOut == nil)
             snufflerView.show(failed: pose == .failed)
         } else {
             // The panel is ordered out when the view says he has climbed.
@@ -135,9 +142,30 @@ final class CreatureController: NSObject {
         isShowing = false
         shown = nil
         climbing = false
+        // After a break-out climb he drops again on the new screen. Otherwise he's home: next time, under the icon.
+        if !relocating || wanted == nil { breakOut = nil }
+        relocating = false
         onHangingChanged?(false)
         log("climbed")
         reconcile() // something may have needed him again while he climbed
+    }
+
+    /// Break-out (Spec 007): he climbs out from under the icon and drops from the top of `screen`.
+    /// `fullScreen`: the app in front fills that screen, so there's no menu bar to hang below.
+    func breakOut(onto screen: NSScreen, fullScreen: Bool) {
+        guard let snufflerView, isShowing, !climbing, breakOut == nil else { return }
+        breakOut = (screen.frame, fullScreen ? screen.frame.maxY : screen.visibleFrame.maxY)
+        log("breaking out onto the screen at \(NSStringFromRect(screen.frame))\(fullScreen ? ", full screen" : "")")
+        relocating = true
+        climbing = true
+        snufflerView.climb()
+    }
+
+    /// The screen the menu bar icon is on, if it is on one.
+    var iconScreen: NSScreen? {
+        guard let button = statusItem?.button, let window = button.window else { return nil }
+        let iconFrame = window.convertToScreen(button.convert(button.bounds, to: nil))
+        return NSScreen.screens.first { $0.frame.intersects(iconFrame) }
     }
 
     /// A push on the swing. Only while he hangs.
@@ -192,6 +220,16 @@ final class CreatureController: NSObject {
 
     private func positionPanel() {
         let size = scaledSize
+
+        if let breakOut {
+            if NSScreen.screens.contains(where: { $0.frame == breakOut.screen }) {
+                panel.setFrameOrigin(NSPoint(x: breakOut.screen.midX - size.width / 2, y: breakOut.top - size.height))
+                return
+            }
+            log("Break-out screen is gone; hanging under the icon instead")
+            self.breakOut = nil
+            onHangingChanged?(true)
+        }
 
         if let button = statusItem?.button, let buttonWindow = button.window {
             let iconFrame = buttonWindow.convertToScreen(button.convert(button.bounds, to: nil))

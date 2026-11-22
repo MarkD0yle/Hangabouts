@@ -23,14 +23,16 @@ This is a **test build**: one species, driven by Claude Code hooks. **Claude Cod
 
 ## The core idea
 
-- **Busy:** the creature stays quiet in the menu bar.
-- **Needs you:** it drops down, swings, then hangs holding a sign.
-- **Done:** a badge on its menu bar icon. Finished work waits for you.
-- **Failed:** it looks sheepish and gives a one-line reason. Serious errors get a plain system alert instead.
+- **Busy:** his burrow icon shows him digging. Nothing moves.
+- **Needs you:** he drops down, swings, then hangs holding a sign.
+- **Done:** he peers out of the burrow, waiting. Opening the menu tells him you've seen it.
+- **Failed:** he looks sheepish in the burrow. The menu gives the reason.
 
-The rule: motion matches urgency. Only "needs you" and "failed" are allowed to pull your eye.
+The rule: if he moved, you're needed. Otherwise, glance when you like. Only "needs you" moves.
 
-Built so far: Busy and Needs you. Done and Failed come in Spec 002's last milestone. Each agent type will get its own species.
+Missed him because an app is full screen, or you're on the other monitor? Turn on **If I miss a block, show Snuffler on my screen**. After 10 minutes he drops on the screen you're using, once.
+
+Each agent type will get its own species.
 
 ## Get it
 
@@ -71,10 +73,10 @@ Behaviour, milestones and acceptance tests are in [`specs/002-test-hangabout.md`
 | [001](specs/001-hook-reliability.md) | Can Claude Code hooks drive the creatures reliably? | Ready to run |
 | [002](specs/002-test-hangabout.md) | The test app: menu bar icon, hook server, Snuffler, card | In progress (M4 of 5 done) |
 | [003](specs/003-snuffler-character.md) | Snuffler as a 3D character, with a burrow icon | In progress (built, checks not run) |
-| [004](specs/004-snuffler-motion-and-fur.md) | Physics swing, fur, messy burrow, rope | Waiting on a decision |
+| [004](specs/004-snuffler-motion-and-fur.md) | Physics swing, fur, messy burrow, rope | In progress (built, checks not run) |
 | [005](specs/005-readme.md) | This README | In progress |
 | [006](specs/006-snuffler-metal.md) | Snuffler drawn by Metal, no WebKit, less memory | In progress (built, checks not run) |
-| [007](specs/007-ambient-by-default.md) | Ambient by default: poses for Working and Finished, only Blocked moves | Draft |
+| [007](specs/007-ambient-by-default.md) | Ambient by default: poses for Working and Finished, only Blocked moves | In progress (built, checks not run) |
 
 Each spec's header holds the detail. Later: answer prompts from the creature's card, and a signed download.
 

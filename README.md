@@ -74,6 +74,7 @@ Behaviour, milestones and acceptance tests are in [`specs/002-test-hangabout.md`
 | [004](specs/004-snuffler-motion-and-fur.md) | Physics swing, fur, messy burrow, rope | Waiting on a decision |
 | [005](specs/005-readme.md) | This README | In progress |
 | [006](specs/006-snuffler-metal.md) | Snuffler drawn by Metal, no WebKit, less memory | In progress (built, checks not run) |
+| [007](specs/007-ambient-by-default.md) | Ambient by default: poses for Working and Finished, only Blocked moves | Draft |
 
 Each spec's header holds the detail. Later: answer prompts from the creature's card, and a signed download.
 
@@ -100,7 +101,7 @@ Full steps, scenarios and pass criteria are in [`specs/001-hook-reliability.md`]
 ## Repo layout
 
 ```
-specs/       Test, build and design specs, 001 to 006
+specs/       Test, build and design specs, 001 to 007
 harness/     Spec 001: local listener, scenario tagger and analyser (Node 18+, no packages)
 sandbox/     Spec 001: throwaway Claude Code project, hooks post to the listener on :7777
 sandbox-002/ Spec 002: throwaway Claude Code project, hooks post to the app on :7788

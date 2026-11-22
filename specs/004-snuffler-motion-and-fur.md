@@ -1,6 +1,6 @@
 # Spec 004: Snuffler's motion, fur and burrow
 
-**Status:** Part done. The creature page, the messy burrow, the rope and the debug menu are built and ready to test. The blinking icon (change 7) waits on a decision.
+**Status:** Part done. The creature page, the messy burrow, the rope and the debug menu are built and ready to test. The blinking icon (change 7) was dropped on 2026-11-21: Spec 007 allows no motion except Blocked.
 **Owner:** Mark (product and design), Claude Code (build)
 **Depends on:** Spec 003. The events, states, hook server and card are unchanged.
 **Where it came from:** Mark's review of Snuffler on a Claude Design canvas ("Snuffler — Hangabouts character"). Each change below matches a comment from that review.
@@ -16,7 +16,7 @@
 | 4 | Fur | Creature page (shader) | Done |
 | 5 | Messy burrow | `MenuBarIcon.swift` | Done |
 | 6 | Rope that looks like rope | `MenuBarIcon.swift` | Done |
-| 7 | Blinking burrow icon | `MenuBarIcon.swift` + `CreatureController.swift` | **To build**, open question |
+| 7 | Blinking burrow icon | `MenuBarIcon.swift` + `CreatureController.swift` | **Not built.** Dropped by Spec 007 |
 
 The two copies of the creature, `app-assets/snuffler-hanging.html` and `app/Resources/snuffler-hanging.html`, are still identical.
 
@@ -104,7 +104,7 @@ The old rope was a flat bar with vertical stripes. Now:
 - Drawn as clipped diagonal bands in Swift.
 - The rope is clipped to "inside the opening or outside the mound", so it comes out of the hole. The old code redrew the front lip over it, which left a faint seam at y = 58.
 
-## 7. Blinking burrow icon (to build, open question)
+## 7. Blinking burrow icon (dropped by Spec 007)
 
 What the canvas does: the resting icon blinks every 4.5 s, for about 0.16 s.
 

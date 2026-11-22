@@ -16,17 +16,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let snoozeLength: TimeInterval = 10 * 60
     private static let fallbackTerminal = "com.apple.Terminal"
 
+    /// Snuffler is hanging under the icon, so the icon shows the empty hole with his rope.
+    private var hangingUnderIcon = false
+    /// Debug › Icon pose: shows one pose whatever the sessions say. Not saved.
+    private var iconPoseOverride: MenuBarIcon.Pose?
+
+    /// Break-out (Spec 007): if a block goes unanswered and the menu bar can't be seen, he drops on your screen once.
+    private static let breakOutKey = "breakOut"
+    private var breakOutEnabled = UserDefaults.standard.bool(forKey: AppDelegate.breakOutKey) {
+        didSet {
+            UserDefaults.standard.set(breakOutEnabled, forKey: AppDelegate.breakOutKey)
+            scheduleBreakOut()
+        }
+    }
+    private var shortBreakOutTimer = false   // Debug: 20 s instead of 10 min. Not saved.
+    private var breakOutDelay: TimeInterval { shortBreakOutTimer ? 20 : 10 * 60 }
+    /// After the delay, how often to look again until the menu bar can't be seen.
+    private static let breakOutRecheck: TimeInterval = 5
+    private var breakOutTimer: Timer?
+    /// `since` of the block that has already broken out. Once per block.
+    private var brokeOutFor: Date?
+    private var breakOutWaitLogged: Date?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength) // the icon is wider than it is tall
 
         statusItem.button?.setAccessibilityLabel("Hangabouts")
 
         creature = CreatureController(statusItem: statusItem)
-        creature.onHangingChanged = { [weak self] hanging in self?.updateIcon(hanging: hanging) }
+        creature.onHangingChanged = { [weak self] hanging in
+            self?.hangingUnderIcon = hanging
+            self?.updateIcon()
+        }
         creature.onClicked = { [weak self] in self?.toggleCard() }
         card.onGoToTerminal = { [weak self] in self?.goToTerminal() }
         card.onHideForTenMinutes = { [weak self] in self?.hideForTenMinutes() }
-        updateIcon(hanging: false)
+        updateIcon()
 
         // The menu is rebuilt each time it opens (menuNeedsUpdate), so the session list is always current.
         let menu = NSMenu()
@@ -43,6 +68,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         server.start()
 
         // For checking a build from a terminal: Hangabouts --simulate-needs [--simulate-claude] [--open-card] [--then-clear]
+        // --short-break-out: the 20 s break-out timer, as Debug › Short break-out timer. Break-out itself must be on.
+        if CommandLine.arguments.contains("--short-break-out") { shortBreakOutTimer = true }
         if CommandLine.arguments.contains("--simulate-needs") {
             perform(#selector(simulateNeedsYou), with: nil, afterDelay: 1)
             if CommandLine.arguments.contains("--then-clear") {
@@ -54,14 +81,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    /// Resting: his eyes peek out of his burrow. Hanging: the empty burrow, with the swing's rope running down to the creature panel.
-    private func updateIcon(hanging: Bool) {
+    /// Hanging under the icon: the empty burrow, with the swing's rope running down to the creature panel.
+    /// Otherwise the burrow's ambient pose (Spec 007): Empty, Digging, Waiting or Sheepish. Swapped instantly.
+    private func updateIcon() {
         guard let button = statusItem.button else { return }
         let barHeight = button.bounds.height > 0 ? button.bounds.height : NSStatusBar.system.thickness
-        button.image = hanging
-            ? MenuBarIcon.hanging(barHeight: barHeight, ropeWidth: CreatureController.ropeWidthAtFullSize * creature.scale)
-            : MenuBarIcon.resting(barHeight: barHeight)
+        let label: String
+        if hangingUnderIcon && iconPoseOverride == nil {
+            button.image = MenuBarIcon.hanging(barHeight: barHeight, ropeWidth: CreatureController.ropeWidthAtFullSize * creature.scale)
+            label = "Hanging"
+        } else {
+            let pose = iconPoseOverride ?? sessions.iconPose
+            button.image = MenuBarIcon.image(pose, barHeight: barHeight)
+            label = pose.menuLabel
+        }
+        button.setAccessibilityValue(label)
+        if label != lastIconLabel {
+            lastIconLabel = label
+            creature.log("icon: \(label)")
+        }
     }
+    private var lastIconLabel: String?
 
     // MARK: - Hook events (M3)
 
@@ -87,22 +127,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if sessions.top?.id == id { card.model.hostApp = sessions.top?.hostApp }
     }
 
-    /// Snuffler hangs for the highest-priority session: Failed, then Needs you. Otherwise he stays up.
+    /// Spec 007: Snuffler drops only when a session needs you. Every other state is the icon's pose.
     private func sessionsChanged() {
         let top = sessions.top
-        let pose: CreatureController.Pose?
-        switch top?.state {
-        case .failed: pose = .failed
-        case .needsYou: pose = .needs
-        default: pose = nil
-        }
+        let pose: CreatureController.Pose? = (top?.state == .needsYou) ? .needs : nil
 
         let snoozed = snoozedUntil.map { $0 > Date() } ?? false
         creature.present(snoozed ? nil : pose)
+        updateIcon()
+        scheduleBreakOut()
 
         // The card follows the session Snuffler speaks for, and goes when he goes.
         if let top, pose != nil, !snoozed {
-            card.model.failed = (pose == .failed)
+            card.model.failed = false
             card.model.reason = top.reason
             card.model.folder = top.folderName
             card.model.hostApp = top.hostApp
@@ -178,9 +215,69 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         sessionsChanged()
     }
 
+    // MARK: - Break-out (Spec 007)
+
+    /// Arms a timer for the block Snuffler speaks for, unless break-out is off, he's hidden, or it already broke out.
+    private func scheduleBreakOut() {
+        breakOutTimer?.invalidate()
+        breakOutTimer = nil
+        let snoozed = snoozedUntil.map { $0 > Date() } ?? false
+        guard breakOutEnabled, !snoozed, let top = sessions.top, top.state == .needsYou, brokeOutFor != top.since else { return }
+        let due = max(top.since.addingTimeInterval(breakOutDelay), Date())
+        let timer = Timer(fire: due, interval: AppDelegate.breakOutRecheck, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkBreakOut() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        breakOutTimer = timer
+    }
+
+    /// The block has waited long enough. If you can't see the menu bar, Snuffler drops on the screen you're using.
+    /// If you can, look again in a few seconds: you may go full screen or turn to the other monitor later.
+    private func checkBreakOut() {
+        guard let top = sessions.top, top.state == .needsYou, brokeOutFor != top.since, creature.isShowing else {
+            breakOutTimer?.invalidate()
+            breakOutTimer = nil
+            return
+        }
+        guard let front = ScreenWatch.front() else { return } // nothing in front we can place; try again
+        let iconScreen = creature.iconScreen
+        let otherScreen = iconScreen.map { $0.frame != front.screen.frame } ?? true
+        // --break-out-anywhere (terminal checks only): act as if the menu bar can't be seen.
+        let forced = CommandLine.arguments.contains("--break-out-anywhere")
+        guard front.fullScreen || otherScreen || forced else {
+            // The menu bar is in view. Say so once per block, then keep looking quietly.
+            if breakOutWaitLogged != top.since {
+                breakOutWaitLogged = top.since
+                creature.log("Break-out: due, but \(front.app) is on the icon's screen and not full screen; watching")
+            }
+            return
+        }
+        brokeOutFor = top.since
+        breakOutTimer?.invalidate()
+        breakOutTimer = nil
+        let why = front.fullScreen ? "is full screen" : otherScreen ? "is on another screen" : "is in view, but --break-out-anywhere"
+        creature.log("Break-out: \(front.app) \(why)")
+        creature.breakOut(onto: front.screen, fullScreen: front.fullScreen)
+    }
+
+    @objc private func toggleBreakOut(_ sender: NSMenuItem) {
+        breakOutEnabled.toggle()
+    }
+
+    @objc private func toggleShortBreakOutTimer(_ sender: NSMenuItem) {
+        shortBreakOutTimer.toggle()
+        scheduleBreakOut()
+    }
+
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         populate(menu)
+    }
+
+    /// Opening the menu means you've seen every finished session: the icon stops showing Waiting for them.
+    func menuWillOpen(_ menu: NSMenu) {
+        guard menu === statusItem.menu else { return }
+        sessions.markFinishedSeen()
     }
 
     @objc private func setNeedsYouSource(_ sender: NSMenuItem) {
@@ -206,6 +303,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    @objc private func simulateFailed() {
+        sessions.simulate(.failed, reason: "rate limit (simulated)")
+    }
+
+    @objc private func simulateDone() {
+        sessions.simulate(.done)
+    }
+
+    @objc private func simulateWorking() {
+        sessions.simulate(.working)
+    }
+
+    @objc private func setIconPose(_ sender: NSMenuItem) {
+        iconPoseOverride = (sender.representedObject as? String).flatMap(MenuBarIcon.Pose.init(rawValue:))
+        updateIcon()
+    }
+
+    /// Debug › Icon pose. "Automatic" follows the sessions.
+    private func iconPoseMenuItem() -> NSMenuItem {
+        let item = NSMenuItem(title: "Icon pose", action: nil, keyEquivalent: "")
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        let automatic = action("Automatic", #selector(setIconPose(_:)))
+        automatic.state = iconPoseOverride == nil ? .on : .off
+        menu.addItem(automatic)
+        for pose in MenuBarIcon.Pose.allCases {
+            let option = action(pose.menuLabel, #selector(setIconPose(_:)))
+            option.representedObject = pose.rawValue
+            option.state = (pose == iconPoseOverride) ? .on : .off
+            menu.addItem(option)
+        }
+        item.submenu = menu
+        return item
+    }
+
     @objc private func simulateNeedsYouDelayed() {
         // Gives the human time to click into another app and start typing (focus test M2-5).
         perform(#selector(simulateNeedsYou), with: nil, afterDelay: 5)
@@ -219,7 +351,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func setSize(_ sender: NSMenuItem) {
         creature.setScale(CGFloat(sender.tag) / 100)
         sender.menu?.items.forEach { $0.state = ($0 === sender) ? .on : .off }
-        if creature.isShowing { updateIcon(hanging: true) } // the rope in the icon follows his size
+        updateIcon() // the rope in the icon follows his size
     }
 
     @objc private func toggleIdleLife(_ sender: NSMenuItem) {
@@ -271,9 +403,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let list = sessions.ordered
         if list.isEmpty { menu.addItem(disabled("No sessions yet")) }
         for session in list {
-            menu.addItem(disabled("\(session.folderName) – \(session.state.menuLabel)"))
+            // Failed no longer hangs with a card (Spec 007), so its reason shows here.
+            let reason = (session.state == .failed) ? session.reason.map { ": \($0)" } ?? "" : ""
+            menu.addItem(disabled("\(session.folderName) – \(session.state.menuLabel)\(reason)"))
         }
         menu.addItem(.separator())
+
+        let breakOut = action("If I miss a block, show Snuffler on my screen", #selector(toggleBreakOut(_:)))
+        breakOut.state = breakOutEnabled ? .on : .off
+        menu.addItem(breakOut)
 
         let hide = disabled("Hide Hangabouts") // built in M5
         hide.keyEquivalent = "h"
@@ -297,9 +435,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         debugMenu.autoenablesItems = false
         debugMenu.addItem(action("Simulate Needs you", #selector(simulateNeedsYou)))
         debugMenu.addItem(action("Simulate Needs you in 5 s", #selector(simulateNeedsYouDelayed))) // debug-only, focus test
-        debugMenu.addItem(disabled("Simulate Failed"))         // M5
-        debugMenu.addItem(disabled("Simulate Done"))           // M5
+        debugMenu.addItem(action("Simulate Failed", #selector(simulateFailed)))   // Spec 007: icon goes Sheepish
+        debugMenu.addItem(action("Simulate Done", #selector(simulateDone)))       // Spec 007: icon goes Waiting
+        debugMenu.addItem(action("Simulate Working", #selector(simulateWorking))) // Spec 007: icon goes Digging
         debugMenu.addItem(action("Clear all", #selector(clearAll)))
+        debugMenu.addItem(iconPoseMenuItem())
+        let shortBreakOut = action("Short break-out timer (20 s)", #selector(toggleShortBreakOutTimer(_:)))
+        shortBreakOut.state = shortBreakOutTimer ? .on : .off
+        debugMenu.addItem(shortBreakOut)
         debugMenu.addItem(sizeMenuItem())
         let idle = action("Idle life (blink, sniff, pump, swap arms)", #selector(toggleIdleLife(_:))) // debug-only, off by default
         idle.state = creature.idleLife ? .on : .off

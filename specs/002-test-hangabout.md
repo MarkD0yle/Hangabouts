@@ -1,6 +1,6 @@
 # Spec 002: Build a test Hangabout
 
-**Status:** In progress (M4 of 5 done). M1 to M4 are merged. M5, polish for the test, is next.
+**Status:** In progress (M4 of 5 done). M1 to M4 are merged. M5, polish for the test, is next. Spec 007 changed M5: no Done badge, and Failed doesn't hang (both now icon poses).
 **Owner:** Mark (product), Claude Code (build)
 **Depends on:** Spec 001 for the final "needs you" event. This build listens to both candidate events, so it can start now.
 **Working name:** Hangabouts. Known risk: "hang" means "frozen" in software. Revisit before any public launch.
@@ -209,7 +209,7 @@ Build in this order. Each one should run before starting the next.
 2. **M2 Creature:** panel and web view placed under the icon. Debug "Simulate Needs you" makes Snuffler drop, swing and settle. "Clear all" makes him climb back.
 3. **M3 Hooks:** HTTP server, event log, per-session state machine. A real permission prompt in `sandbox-002` triggers Snuffler.
 4. **M4 Card:** click opens the card, Go to terminal works, answering in the terminal makes him climb.
-5. **M5 Polish for test:** escalation timers, several sessions, Failed pose, Reduce motion, hide toggle and shortcut, Done badge.
+5. **M5 Polish for test:** escalation timers, several sessions, Reduce motion, hide toggle and shortcut. Spec 007 built the Failed and Done icon poses instead of a Failed drop and a Done badge.
 
 ## Acceptance tests (manual)
 
@@ -226,8 +226,8 @@ Run with `sandbox-002`. Use "yes, once" on every permission prompt, never "alway
 | T7 | Two sandbox sessions, both prompt | One Snuffler, card says "+1 more waiting" |
 | T8 | Turn on Reduce motion in System Settings, repeat T2 | Snuffler appears and leaves without any movement |
 | T9 | ⌃⌥H while Snuffler is hanging | Hides at once. Press again, he's back |
-| T10 | Debug › Simulate Failed | "!" sign, droopy eye, sweat drop |
-| T11 | Prompt finishes normally with no permission needed | No hanging. Blue dot badge on icon, cleared when you open the menu |
+| T10 | Debug › Simulate Failed | Icon goes Sheepish (eyes shut, sweat drop). No hanging. Changed by Spec 007 |
+| T11 | Prompt finishes normally with no permission needed | No hanging. Icon shows Waiting, cleared when you open the menu. Changed by Spec 007 |
 | T12 | Full-screen app in front, trigger T3 | Snuffler shows over the full-screen app, or logged as a known issue |
 | T13 | Quit the app, use Claude Code in the sandbox | Claude Code works normally. Non-blocking hook errors are expected; nothing blocks or hangs |
 | T14 | Typing in another app when Snuffler drops | Typing isn't interrupted; focus doesn't move |

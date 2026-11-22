@@ -1,6 +1,7 @@
 # Spec 007: Ambient by default
 
-**Status:** Draft. Decided with Mark on 2026-11-21. Not built. The icon poses need Mark's design before M1.
+**Status:** In progress (built, checks not run). M1 to M3 built on 2026-11-21. Mark hasn't run checks A1 to A9 or the glance test.
+**Decided 2026-11-21:** Failed is ambient. The blinking icon isn't built. Claude Code drew first-draft poses; Mark may redesign them.
 **Owner:** Mark (product and design), Claude Code (build)
 **Depends on:** Spec 002 (events and states), Spec 003 (burrow icon), Spec 006 (Metal drawing). The hook server, card and drop stay as they are.
 **Changes:** Spec 002 M5 (the Done badge and the Failed pose) and Spec 004 change 7 (the blinking icon). See "What this changes elsewhere".
@@ -28,9 +29,9 @@ The rule becomes: **if he moved, you're needed. Otherwise, glance when you like.
 |---|---|---|
 | **Ambient only works if you look** | Full-screen apps hide the menu bar. A second monitor may have the menu bar you're not facing. | Break-out covers Blocked. Finished is allowed to be missed. The glance test measures how often. |
 | **Pose changes are easy to miss** | Peripheral vision notices motion, not a still change. | Accepted for Working and Finished. That's the point: they shouldn't pull your eye. |
-| **Poses must read at 26 × 19 pt** | Three states in a tiny icon. Subtle differences vanish at menu bar size. | Mark designs the poses. Each must be told apart in under a second. Check A1. |
-| **What does Failed do?** | Spec 002 hangs him with a "!" sign. That's motion for a state you can't rush to fix, e.g. `rate_limit`. | **Recommend: ambient**, a sheepish pose in the burrow plus the reason on the card. **Mark to decide.** |
-| **Blinking icon (Spec 004 change 7)** | A blink is repeated motion with nothing new to say. It breaks the rule. | **Recommend: don't build it.** **Mark to confirm.** |
+| **Poses must read at 26 × 19 pt** | Three states in a tiny icon. Subtle differences vanish at menu bar size. | First drafts built in `MenuBarIcon.swift`. Sheepish redrawn after Mark found it too like Waiting. Check A1. **Mark to redesign if needed.** |
+| **What does Failed do?** | Spec 002 hangs him with a "!" sign. That's motion for a state you can't rush to fix, e.g. `rate_limit`. | **Decided: ambient.** Sheepish pose in the burrow. The reason shows in the menu's session list, since there's no card without a drop. |
+| **Blinking icon (Spec 004 change 7)** | A blink is repeated motion with nothing new to say. It breaks the rule. | **Decided: not built.** |
 | **Break-out may annoy** | A creature appearing on your screen is the loudest thing the app does. | Off by default. Once per Blocked. Only when the menu bar can't be seen. |
 | **Questions at the end of a turn** | "Want me to apply this fix?" ends with `Stop`, so it shows as Finished, not Blocked. | Accepted for now. Reading the transcript to spot it is out of scope. |
 
@@ -39,14 +40,16 @@ The rule becomes: **if he moved, you're needed. Otherwise, glance when you like.
 | State (highest across all sessions) | Burrow icon | Snuffler below the menu bar |
 |---|---|---|
 | Nothing running | **Empty:** the hole, nobody home | Hidden |
-| Working | **Digging:** pose to be designed, e.g. eyes down, soil flecks at the lip | Hidden |
-| Finished | **Waiting:** pose to be designed, e.g. snout and eyes up over the lip, looking out | Hidden |
-| Failed | **Sheepish:** if Mark picks ambient. Otherwise as Spec 002 | Hidden (if ambient) |
+| Working | **Digging:** squinting eyes looking down, soil thrown up | Hidden |
+| Finished | **Waiting:** eyes wide and looking out, snout over the lip | Hidden |
+| Failed | **Sheepish:** eyes squeezed shut, snout hidden, big blue sweat drop. No white eyes or snout, so it can't be mistaken for Waiting | Hidden. Reason in the menu |
 | Blocked | The empty hole with the rope, as Spec 003 | **Hanging** with "?" sign, as today |
 
 - **Priority:** Blocked > Failed > Finished > Working > Nothing. Same as Spec 002.
 - **Pose changes are instant swaps.** No transition, no blink, no fade.
 - **Several sessions:** the icon shows the highest state. The menu and card list the rest. No counts drawn on the icon.
+- **While Snuffler is hidden for 10 minutes or broken out:** a session that needs you shows as Waiting on the icon.
+- **Debug menu:** Simulate Failed, Simulate Done, Simulate Working, and Icon pose (Automatic or one pose) to check each one.
 - **Reduce motion:** no change needed for Working, Finished and Failed. Blocked follows Spec 002 (T8).
 
 ### Event mapping
@@ -71,22 +74,30 @@ Spec 002's table is unchanged. Only the names change:
 - **What:** one small Snuffler hangs from the top edge of that screen, centred, the same size as the menu bar one. Same drop, same "?" sign, same card on click.
 - **Once per Blocked.** It never comes back for the same block. It leaves when Blocked clears.
 - **Never steals focus.** Same panel rules as Spec 002 (T14).
-- **Risk:** detecting "full screen" and "the screen you're facing" relies on window frames. If it's unreliable, show it on the frontmost window's screen whenever Blocked hits 10 minutes, and log it as a known issue.
+- **How it decides (built):** `ScreenWatch.swift` finds the front window of the app in front, from window bounds. No Screen Recording permission needed. Full screen means the window fills its screen. After 10 minutes it looks every 5 s until the menu bar can't be seen, then breaks out once.
+- **How it moves (built):** the same Snuffler climbs from under the icon and drops from the top of the other screen. The icon shows Waiting meanwhile. When the block clears he climbs, and next time hangs under the icon again.
+- **Debug:** Debug › Short break-out timer (20 s). From a terminal: `--short-break-out`, and `--break-out-anywhere` to act as if the menu bar can't be seen.
+- **Risk:** detecting "full screen" and "the screen you're facing" relies on window frames. A window zoomed to exactly the screen size counts as full screen. If it's unreliable, log it as a known issue.
 
 ## What this changes elsewhere
 
 - **Spec 002 M5:** drop the Done badge. Replace it with the Finished pose from this spec. T11 becomes: "Turn finishes with no prompt. No hanging. Icon shows Waiting, cleared when you open the menu."
-- **Spec 002 M5, Failed pose:** waits on the Failed decision above.
-- **Spec 004 change 7:** not built, if Mark confirms.
-- **`README.md`:** "The core idea" changes when this is built, not before. Spec 005 says sell only what's built.
+- **Spec 002 M5, Failed pose:** done here, as the ambient Sheepish pose. T10 changes to match.
+- **Spec 002, escalation nudges (M5):** still not built. Blocked has the drop only.
+- **Spec 004 change 7:** not built.
+- **`README.md`:** "The core idea" updated to match.
 
 ## Milestones
 
 Stop after each one so Mark can run it.
 
-1. **M1 Icon poses:** Empty, Digging, Waiting (and Sheepish, if picked) drawn in `MenuBarIcon.swift`. Debug › Icon pose shows each one. Needs Mark's design first.
-2. **M2 Wiring:** state drives the pose. Remove the Done badge. Finished clears as above.
-3. **M3 Break-out:** the setting, the two "can't be seen" checks, the second panel.
+Built together on 2026-11-21, at Mark's request.
+
+1. **M1 Icon poses (built):** Empty, Digging, Waiting and Sheepish drawn in `MenuBarIcon.swift`. Debug › Icon pose shows each one.
+2. **M2 Wiring (built):** state drives the pose. Failed no longer drops. Finished clears as above. The Done badge was never built, so there was nothing to remove.
+3. **M3 Break-out (built):** the setting, the two "can't be seen" checks, and the drop on the other screen. It moves the one panel rather than adding a second.
+
+Checked from a terminal with hand-made hook events: each state gives the right pose, Failed doesn't drop, break-out waits while the menu bar is in view, and a forced break-out climbs, drops on the other screen and climbs home when the block clears. Not checked on screen.
 
 ## Checks (manual)
 
@@ -97,6 +108,7 @@ Stop after each one so Mark can run it.
 | A3 | After A2, open the menu | Icon goes back to Empty |
 | A4 | After A2, send another prompt | Icon goes Digging |
 | A5 | Debug › Simulate Needs you | Drop, swing and sign as in Spec 002 T2 |
+| A5b | Debug › Simulate Failed | Icon goes Sheepish. No drop. The menu shows the reason |
 | A6 | Two sessions: one Working, one Finished | Icon shows Waiting |
 | A7 | Break-out on, short timers on, full-screen app in front, Simulate Needs you | Snuffler appears on the full-screen screen once, at the short timer |
 | A8 | Same as A7 with break-out off | Nothing appears on that screen |

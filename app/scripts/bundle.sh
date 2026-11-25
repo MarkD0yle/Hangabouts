@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build Hangabouts in release mode and assemble app/build/Hangabouts.app.
 # Works from any current directory.
+# --install: also copy it to /Applications (replacing any older copy), so it opens from Launchpad, Spotlight and the Dock.
 set -euo pipefail
 
 if [ "$(uname)" != "Darwin" ]; then
@@ -33,4 +34,16 @@ codesign --force --sign - "$BUNDLE" >/dev/null 2>&1 || echo "Warning: ad-hoc cod
 
 echo
 echo "Built: $BUNDLE"
-echo "Run:   open \"$BUNDLE\""
+if [ "${1:-}" = "--install" ]; then
+  INSTALLED="/Applications/Hangabouts.app"
+  pkill -x Hangabouts 2>/dev/null && sleep 1 || true
+  rm -rf "$INSTALLED"
+  if ! cp -R "$BUNDLE" "$INSTALLED"; then
+    echo "Couldn't copy to /Applications. Check you can write there." >&2
+    exit 1
+  fi
+  echo "Installed: $INSTALLED"
+  echo "Run:   open \"$INSTALLED\""
+else
+  echo "Run:   open \"$BUNDLE\""
+fi

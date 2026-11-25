@@ -1,6 +1,6 @@
 import AppKit
 
-// Menu bar only: LSUIElement = true in Info.plist keeps it out of the Dock and ⌘Tab.
+// A Dock app with a menu bar icon. AppDelegate builds the app menu and answers Dock clicks.
 // Top-level code runs on the main thread; say so, so the @MainActor delegate can be created here.
 // Line-buffer the console, so log lines show at once even when output is piped to a file.
 setlinebuf(stdout)

@@ -53,7 +53,9 @@ open app/build/Hangabouts.app
 cd sandbox-002 && claude
 ```
 
-- A burrow icon appears in the menu bar. There is no Dock icon.
+- A burrow icon appears in the menu bar, and Snuffler's icon in the Dock. Clicking the Dock icon opens the same menu.
+- To keep it in /Applications (Launchpad, Spotlight, Keep in Dock): `./app/scripts/bundle.sh --install`.
+- Changed his look? Redraw the app icon: `./app/scripts/make-icon/run.sh`.
 - Ask Claude Code for something that needs permission. Snuffler drops down.
 - No Claude Code to hand? Click the icon, then **Debug › Simulate Needs you**. **Clear all** sends him back up.
 

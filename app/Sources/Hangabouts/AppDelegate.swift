@@ -42,6 +42,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength) // the icon is wider than it is tall
 
         statusItem.button?.setAccessibilityLabel("Hangabouts")
+        NSApp.setActivationPolicy(.regular)
+        NSApp.mainMenu = makeMainMenu()
 
         creature = CreatureController(statusItem: statusItem)
         creature.onHangingChanged = { [weak self] hanging in
@@ -149,6 +151,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else {
             card.close()
         }
+    }
+
+    // MARK: - Dock
+
+    /// The app menu a Dock app needs: About, Hide and Quit (⌘Q).
+    private func makeMainMenu() -> NSMenu {
+        let main = NSMenu()
+        let appItem = NSMenuItem()
+        main.addItem(appItem)
+        let appMenu = NSMenu(title: "Hangabouts")
+        appMenu.addItem(withTitle: "About Hangabouts", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Hide Hangabouts", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Quit Hangabouts", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appItem.submenu = appMenu
+        return main
+    }
+
+    /// Clicking the Dock icon opens the menu bar menu, where the sessions are.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        statusItem.button?.performClick(nil)
+        return false
+    }
+
+    /// Right-click on the Dock icon: the same menu as the menu bar icon.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        populate(menu)
+        return menu
     }
 
     // MARK: - Card (M4)

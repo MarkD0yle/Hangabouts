@@ -10,7 +10,7 @@ import AppKit
 /// The art is 26 pt wide, as large as the menu bar's height allows, in an image as tall as the menu bar.
 /// Coordinates below are in a 100×100 grid, y down. The hole (not the grid) is centred vertically.
 /// Reference drawings with the same grid: design/burrow-icon-resting.svg and design/burrow-icon-hanging.svg.
-/// The four poses are first drafts (Spec 007 M1), drawn from the resting icon. Mark may redesign them.
+/// The four poses are first drafts (Spec 007 M1), drawn from the resting icon.
 enum MenuBarIcon {
     static let artSize: CGFloat = 26
     private static let holeCentreY: CGFloat = 54

@@ -1,6 +1,6 @@
 # Spec 001: Can Claude Code hooks drive the creatures?
 
-**Status:** Ready to run
+**Status:** In progress. Provisional Go from a scripted run on 2026-12-30 with simulated focus (`results/run-2026-12-30.md`). A3 and A4 are still to run, with real windows.
 **Owner:** Mark
 **Time needed:** About 60 minutes
 
@@ -47,9 +47,9 @@ Run each scenario **3 times**. One run proves nothing about reliability.
 
 Prompt for every A scenario:
 
-> Run `date` in the shell and tell me the time.
+> Run `touch hello.txt` in the shell.
 
-`date` is not pre-approved, so Claude Code must ask permission.
+Claude Code must ask permission for this. (`date` was the first choice, but it ran without asking on 2026-12-30.) Delete `sandbox/hello.txt` afterwards.
 
 | ID | Focus situation | Expected `Notification` | Expected `PermissionRequest` |
 |---|---|---|---|
@@ -145,8 +145,8 @@ Open a second sandbox session in terminal C (`cd sandbox && claude`). Give both 
 ## Risks to the test itself
 
 - **The listener isn't running.** Events are lost. Claude Code shows a non-blocking hook error. Always start `npm run listen` first.
-- **`date` might not prompt.** The docs don't list it as auto-approved, but check. Dry-run A1 once before the real runs. If no prompt appears, use `touch hello.txt` instead.
-- **Over-approving.** If you choose "always allow" for `date`, later A runs won't prompt. Pick "yes, once" every time. Claude Code saves the rule in `.claude/settings.local.json` at the **repo root**, not in `sandbox/`. It applies to both sandboxes. If you slip, remove it with `/permissions`.
+- **The A prompt might stop prompting.** `date` did. Dry-run A1 once before the real runs.
+- **Over-approving.** If you choose "always allow" for `touch`, later A runs won't prompt. Pick "yes, once" every time. Claude Code saves the rule in `.claude/settings.local.json` at the **repo root**, not in `sandbox/`. It applies to both sandboxes. If you slip, remove it with `/permissions`.
 - **The repo's `CLAUDE.md` loads in sandbox sessions.** The sandbox is inside this repo, so Claude sees the build instructions. Expect the odd extra tool call. Note any in the results.
 - **`Notification(permission_prompt)` is delayed by design.** It fires after the prompt has waited about 6 seconds, and typing delays it further. A fast answer may mean it never fires. That's not a hook failure.
 - **"Away" may use a timer, not focus.** A5 is there to catch that.

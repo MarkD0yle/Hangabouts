@@ -23,12 +23,12 @@
 | **It goes stale again** | Status is written in the README, in each spec header and in `CLAUDE.md`. Three copies drift. Spec 002's own header still says "Ready to build". | The README keeps one short state per spec and links to the spec. Detail stays in the spec. See "Keeping it current". |
 | **Two audiences** | Mark needs run steps. A newcomer needs to know what this is. A long README serves neither. | Idea first, then run steps, then everything else as links. Budget below. |
 | **Promises the product can't keep yet** | The pitch reads like a shipped product. This is a test build with one species, and there is no download. | Say "test build" in the opening lines. Only sell what is built. "Get it" says plainly that you build it yourself. |
-| **Who is the reader?** | A private repo needs less explaining than a public one. | Decided 2026-11-18: write for someone who might try the app. The repo is still private on GitHub. **Mark to make it public** when ready. |
+| **Who is the reader?** | A private repo needs less explaining than a public one. | Decided 2026-11-18: write for someone who might try the app. The repo went public on 2026-12-30. |
 | **No licence** | Without a `LICENSE` file, nobody else may use or change the code. | Done 2026-11-18: MIT, in `LICENSE` at the repo root. |
 | **Hooks are set up by hand** | A new user must copy a `hooks` block into their Claude Code settings. Easy to get wrong. | The README gives the steps. An installer is not in this spec. |
-| **The name** | "Hangabouts" is a working name. `package.json` still says `agent-bestiary`. | Keep the "(Working name.)" line. Renaming the package is not in this spec. |
+| **The name** | "Hangabouts" is a working name. | Keep the "(Working name.)" line. |
 | **Motion wording** | The README can't say "2–3 swings" until Spec 004's damping and arm swap are decided. | Describe the behaviour without numbers: "drops down, swings, then hangs holding a sign". **Mark to confirm.** |
-| **Has Spec 001 been run?** | `results/` holds only the template. The status table needs the true state. | **Mark to confirm** before the rewrite. |
+| **Has Spec 001 been run?** | The status table needs the true state. | In part, on 2026-12-30. A3 and A4 are left. |
 
 ## Who reads it
 
@@ -52,7 +52,7 @@
 
 Dropped:
 
-- The "Building the app?" line. Replace it with a pointer to `CLAUDE.md` for Claude Code sessions.
+- The "Building the app?" line, and the pointer to `CLAUDE.md`. Claude Code loads that file by itself.
 
 ## Rules for the content
 
@@ -74,6 +74,7 @@ One of these per spec, nothing longer:
 - Draft
 - Ready to run / Ready to build
 - In progress (with the milestone, such as "M4 of 5")
+- Built (merged, checks still to run). The lines above the table must say which specs this covers.
 - Done
 - Waiting on a decision
 
@@ -81,7 +82,7 @@ One of these per spec, nothing longer:
 
 - The spec header is the source of truth for a spec's state.
 - When a milestone merges, update the spec header and the README row in the same pull request.
-- `CLAUDE.md`'s "Current phase" section is updated in that pull request too.
+- `CLAUDE.md` doesn't repeat the states. It names only what's next.
 
 ## Checks (manual)
 
@@ -100,9 +101,6 @@ One of these per spec, nothing longer:
 ## Not in this spec
 
 - Fixing the stale status lines inside Specs 001 to 004. Do it alongside, but it's a separate change.
-- `design/README.md`. Its state names (Digging, Delivering) are also old.
-- Retiring `KICKOFF.md` and `KICKOFF-M2.md`.
-- Renaming the package in `package.json`.
 - A public landing page or a demo video.
 - A signed, notarised download and a release script.
 - An installer for the hooks.

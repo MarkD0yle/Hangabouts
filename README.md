@@ -8,14 +8,14 @@
 
 Hangabouts fixes that. Odd little creatures live in your macOS menu bar and act out what your AI agents are doing. When Claude Code needs you, **Snuffler** drops down on a rope and hangs there holding a sign until you answer.
 
-This is a **test build**: one species, driven by Claude Code hooks. **Claude Code session?** Read [`CLAUDE.md`](CLAUDE.md) next.
+This is a **test build**: one species, driven by Claude Code hooks.
 
 ## Why you'd want it
 
 - **No more stalled agents.** A permission prompt in a hidden terminal costs you minutes. Snuffler is hard to miss.
 - **No more checking.** Stop flicking back to the terminal "just to see". If he's up in his burrow, the agent is busy.
 - **Quiet until it matters.** No sounds, no notification pile. Motion matches urgency, so he only moves when you're needed.
-- **One click back.** His card says which session is waiting and for how long. **Go to Claude** or **Go to terminal** takes you there.
+- **One click back.** His card says which session is waiting and for how long. **Go to Claude** or **Go to terminal** brings that app forward. It can't pick the exact terminal window or tab yet.
 - **Not now?** **Hide 10 min** sends him back up.
 - **Private.** It listens on `127.0.0.1` only. Nothing leaves your Mac. It never approves or denies a prompt for you.
 - **Light.** Native Swift and Metal. No Electron, no web view, no third-party dependencies.
@@ -64,21 +64,24 @@ cd sandbox-002 && claude
 - For one project: copy it into that project's `.claude/settings.json` instead.
 - Start a new Claude Code session afterwards. Hooks are read at startup.
 
-Behaviour, milestones and acceptance tests are in [`specs/002-test-hangabout.md`](specs/002-test-hangabout.md).
-
 ## Status
+
+An early test build. The app is built and runs. What isn't proven yet:
+
+- **Hook reliability, in part.** The permission event fired in 10 of 10 scripted runs, with simulated focus ([results](results/run-2026-12-30.md)). The second-monitor and minimised-window checks are still to run.
+- **On-screen checks.** The manual checks for Specs 003, 004, 006 and 007 aren't complete.
 
 | Spec | What | State |
 |---|---|---|
-| [001](specs/001-hook-reliability.md) | Can Claude Code hooks drive the creatures reliably? | Ready to run |
-| [002](specs/002-test-hangabout.md) | The test app: menu bar icon, hook server, Snuffler, card | In progress (M4 of 5 done) |
-| [003](specs/003-snuffler-character.md) | Snuffler as a 3D character, with a burrow icon | In progress (built, checks not run) |
-| [004](specs/004-snuffler-motion-and-fur.md) | Physics swing, fur, messy burrow, rope | In progress (built, checks not run) |
+| [001](specs/001-hook-reliability.md) | Can Claude Code hooks drive the creatures reliably? | In progress (A3 and A4 left) |
+| [002](specs/002-test-hangabout.md) | The test app: menu bar icon, hook server, Snuffler, card | In progress (M4 of 5) |
+| [003](specs/003-snuffler-character.md) | Snuffler as a 3D character, with a burrow icon | Built |
+| [004](specs/004-snuffler-motion-and-fur.md) | Physics swing, fur, messy burrow, rope | Built |
 | [005](specs/005-readme.md) | This README | In progress |
-| [006](specs/006-snuffler-metal.md) | Snuffler drawn by Metal, no WebKit, less memory | In progress (built, checks not run) |
-| [007](specs/007-ambient-by-default.md) | Ambient by default: poses for Working and Finished, only Blocked moves | In progress (built, checks not run) |
+| [006](specs/006-snuffler-metal.md) | Snuffler drawn by Metal, no WebKit, less memory | Built |
+| [007](specs/007-ambient-by-default.md) | Ambient by default: only "needs you" moves | Built |
 
-Each spec's header holds the detail. Later: answer prompts from the creature's card, and a signed download.
+Later: answer prompts from the creature's card, and a signed download.
 
 ## Run Spec 001
 
@@ -113,14 +116,12 @@ design/      Character notes, explorations and links to design files
 results/     Results from each test run
 ```
 
-`KICKOFF.md` and `KICKOFF-M2.md` are the briefs for milestones already built.
-
 ## Privacy
 
 - Two local servers: the Spec 001 listener on port 7777 and the app on port 7788. Both bind to `127.0.0.1` only. Nothing leaves your machine.
 - Both answer every hook with `{}`. They never approve or deny a prompt.
 - Hook payloads include file paths and tool inputs. The listener writes them to `logs/`, which is git-ignored. Don't commit it.
-- The app keeps its own event log at `~/Library/Application Support/Hangabouts/events.jsonl`.
+- The app also logs every hook event, in full and in plain text, to `~/Library/Application Support/Hangabouts/events.jsonl`. It is never trimmed. Delete it whenever you like, with the app closed.
 
 ## Licence
 

@@ -1,6 +1,6 @@
 # Spec 007: Ambient by default
 
-**Status:** In progress (built, checks not run). M1 to M3 built on 2026-11-21. Mark hasn't run checks A1 to A9 or the glance test.
+**Status:** Built, M1 to M3, on 2026-11-21. Checks A1 to A9 and the glance test are still to run.
 **Decided 2026-11-21:** Failed is ambient. The blinking icon isn't built. Claude Code drew first-draft poses; Mark may redesign them.
 **Owner:** Mark (product and design), Claude Code (build)
 **Depends on:** Spec 002 (events and states), Spec 003 (burrow icon), Spec 006 (Metal drawing). The hook server, card and drop stay as they are.

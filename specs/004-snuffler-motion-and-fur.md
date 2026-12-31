@@ -1,6 +1,6 @@
 # Spec 004: Snuffler's motion, fur and burrow
 
-**Status:** Part done. The creature page, the messy burrow, the rope and the debug menu are built and ready to test. The blinking icon (change 7) was dropped on 2026-11-21: Spec 007 allows no motion except Blocked.
+**Status:** Built: the creature page, the messy burrow, the rope and the debug menu. The checks are still to run. The blinking icon (change 7) was dropped on 2026-11-21: Spec 007 allows no motion except Blocked.
 **Owner:** Mark (product and design), Claude Code (build)
 **Depends on:** Spec 003. The events, states, hook server and card are unchanged.
 **Where it came from:** Mark's review of Snuffler on a Claude Design canvas ("Snuffler — Hangabouts character"). Each change below matches a comment from that review.

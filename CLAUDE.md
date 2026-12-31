@@ -6,29 +6,25 @@ Guidance for Claude Code working in this repo.
 
 Hangabouts: animated creatures in the macOS menu bar that show the status of AI agents. Read `README.md` first.
 
-## Current phase
+## Where things stand
 
-Each spec's header holds its true state. `README.md` has the summary table. Update both, and this section, in the same pull request when a milestone merges.
+- Each spec's header holds its true state. `README.md` has the summary table. Update both in the same pull request when a milestone merges.
+- Next up: Spec 001's test run, then Spec 002 M5.
+- Follow `specs/005-readme.md` when you edit the README.
 
-- **Spec 001** (`specs/001-hook-reliability.md`): tests whether Claude Code hook events are reliable. The human runs it. Ready to run.
-- **Spec 002** (`specs/002-test-hangabout.md`): build the test app in `app/`. You build it, milestone by milestone (M1 to M5). Stop after each milestone so the human can run it. M1 to M4 are merged. M5, polish for the test, is next.
-- **Spec 003** (`specs/003-snuffler-character.md`): Snuffler as a 3D character with a burrow icon. Built and merged. The human hasn't run its checks yet.
-- **Spec 004** (`specs/004-snuffler-motion-and-fur.md`): physics swing, fur, messy burrow, rope. Built. The blinking icon was dropped by Spec 007.
-- **Spec 005** (`specs/005-readme.md`): what `README.md` must hold. Follow it when you edit the README.
-- **Spec 006** (`specs/006-snuffler-metal.md`): Snuffler drawn by Metal instead of a web page. No WebKit in the app. Built and merged, M1 to M5. The human hasn't run its on-screen checks yet. `app/scripts/compare-renderers/` and `app/scripts/compare-motion/run.sh` check the Metal version against the old page.
-- **Spec 007** (`specs/007-ambient-by-default.md`): Snuffler as an ambient display. Working, Finished and Failed are icon poses; only Blocked moves. Built, M1 to M3, with first-draft poses. The human hasn't run its checks. It replaced Spec 002 M5's Done badge and Failed drop, and dropped Spec 004's blinking icon.
+## Working on the app
 
-When building Spec 002:
-- `KICKOFF.md` and `KICKOFF-M2.md` are the briefs for M1 and M2, both built. Read them for the known traps, not for what to build next.
-- Read the whole spec first.
+- Read the whole spec first. Build one milestone, then stop so Mark can run it.
 - Snuffler is drawn by Metal: `app/Resources/snuffler.metal` (his look) and `app/Sources/Hangabouts/SnufflerMotion.swift` (his motion). Don't edit his look; that's a design change.
-- `design/snuffler-hanging.html` is the old web page he was ported from. It is a reference, not part of the app.
+- `design/snuffler-hanging.html` is the old web page he was ported from. It is a reference, not part of the app. `app/scripts/compare-renderers/` and `app/scripts/compare-motion/run.sh` check the Metal version against it.
 - No third-party dependencies.
-- The human runs the app on macOS; you may be on another platform. Make sure `scripts/bundle.sh` gives clear errors.
+- App resources are copied by `scripts/bundle.sh`. Load them with `Bundle.main`, never `Bundle.module`, which crashes in a hand-built `.app`.
+- For M5's global shortcut, use Carbon's `RegisterEventHotKey`. `NSEvent` global monitors need Accessibility permission.
+- The app only builds on macOS. Make sure `scripts/bundle.sh` gives clear errors elsewhere.
 
 ## How the test is split
 
-- **The human runs the scenarios.** Most of them depend on window focus (switching apps, minimising, second monitor). You can't do that from here.
+- **Mark runs the scenarios.** Most of them depend on window focus (switching apps, minimising, second monitor). You can't do that from here.
 - **You can help with:**
   - starting the listener: `npm run listen`
   - tagging scenarios: `npm run mark -- <id>`

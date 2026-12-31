@@ -1,6 +1,6 @@
 # Spec 003: Snuffler, the character
 
-**Status:** In progress. Built and merged to `main`. Not yet tested against the checks at the end.
+**Status:** Built and merged to `main`. The checks at the end are still to run.
 **Owner:** Mark (product and design), Claude Code (build)
 **Depends on:** Spec 002. This spec replaces the creature and the menu bar icon from that spec. Events, states, the hook server and the card are unchanged.
 **Written to stand alone.** It can be added to a Claude project as background without the rest of the repo.

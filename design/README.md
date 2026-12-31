@@ -1,22 +1,25 @@
 # Design
 
-## Snuffler (research agent)
+## Snuffler
 
-- Design canvas: https://claude.ai/artifact/NBAnuVM9QeS96zB8wYyS2U (private)
-- Artboards: field guide entry, behaviour sheet (5 states), clickable in-context prototype
+- `snuffler-needs-you.png`: how he looks today, from the app's own renderer.
+- `snuffler-hanging.html`: the web version he was ported from. Kept as a reference.
+- `snuffler-explore.html`, `snuffler-profile.html`, `snuffler-3d.html`, `snuffler-real3d.html`: earlier explorations.
+- `burrow-icon-*.svg`: reference drawings for the menu bar icon. `burrow-icon-poses-draft.png` shows its poses.
 
 ## States
 
-| State | Trigger | Motion | Where |
-|---|---|---|---|
-| Resting | no events | none | menu bar icon |
-| Digging | `PreToolUse`, `PostToolUse` | slow sniff, only seen in its menu | menu bar dropdown |
-| Dangling | needs you (see Spec 001) | drops, swings 2–3 times, settles | hangs below its icon |
-| Delivering | `Stop` | one waddle, then a badge | menu bar badge |
-| Sheepish | `StopFailure` | one slow droop | hangs, with a reason |
+Only "needs you" moves. The rest are menu bar icon poses. Spec 007 has the reasons.
+
+| State | Icon | Snuffler |
+|---|---|---|
+| Nothing running | Empty burrow | Out of sight |
+| Working | Digging | Out of sight |
+| Needs you | Empty burrow with his rope | Drops, swings, then hangs with a sign |
+| Finished | Peering out | Out of sight |
+| Failed | Sheepish, with a sweat drop | Out of sight |
 
 ## Known design problems
 
-- At 24px the menu bar icon reads as a yellow blob. It needs a simpler silhouette made for that size.
-- The canvas uses CSS motion. Real character animation needs frame-by-frame work.
+- The icon poses are first drafts.
 - Creatures must hide automatically during screen sharing.

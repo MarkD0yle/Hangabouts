@@ -339,7 +339,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func simulateNeedsYouDelayed() {
-        // Gives the human time to click into another app and start typing (focus test M2-5).
+        // Gives you time to click into another app and start typing (focus test M2-5).
         perform(#selector(simulateNeedsYou), with: nil, afterDelay: 5)
     }
 
@@ -388,7 +388,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return item
     }
 
-    // Items for later milestones are present but disabled.
     private func populate(_ menu: NSMenu) {
         let title = NSMenuItem(title: "Hangabouts", action: nil, keyEquivalent: "")
         title.isEnabled = false
@@ -412,11 +411,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let breakOut = action("If I miss a block, show Snuffler on my screen", #selector(toggleBreakOut(_:)))
         breakOut.state = breakOutEnabled ? .on : .off
         menu.addItem(breakOut)
-
-        let hide = disabled("Hide Hangabouts") // built in M5
-        hide.keyEquivalent = "h"
-        hide.keyEquivalentModifierMask = [.control, .option]
-        menu.addItem(hide)
 
         let source = NSMenuItem(title: "Needs you comes from", action: nil, keyEquivalent: "")
         let sourceMenu = NSMenu()
@@ -452,7 +446,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let tired = action("Tired (swap arms every 9 s)", #selector(toggleTired(_:))) // Spec 004, off by default
         tired.state = creature.tired ? .on : .off
         debugMenu.addItem(tired)
-        debugMenu.addItem(disabled("Short escalation timers")) // M5
         debugMenu.addItem(action("Open event log", #selector(openEventLog)))
         debug.submenu = debugMenu
         menu.addItem(debug)

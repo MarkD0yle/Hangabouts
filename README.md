@@ -68,12 +68,12 @@ cd sandbox-002 && claude
 
 An early test build. The app is built and runs. What isn't proven yet:
 
-- **Hook reliability.** The measured test of Claude Code's hooks (Spec 001) hasn't been run.
+- **Hook reliability, in part.** The permission event fired in 10 of 10 scripted runs, with simulated focus ([results](results/run-2026-12-30.md)). The second-monitor and minimised-window checks are still to run.
 - **On-screen checks.** The manual checks for Specs 003, 004, 006 and 007 aren't complete.
 
 | Spec | What | State |
 |---|---|---|
-| [001](specs/001-hook-reliability.md) | Can Claude Code hooks drive the creatures reliably? | Ready to run |
+| [001](specs/001-hook-reliability.md) | Can Claude Code hooks drive the creatures reliably? | In progress (A3 and A4 left) |
 | [002](specs/002-test-hangabout.md) | The test app: menu bar icon, hook server, Snuffler, card | In progress (M4 of 5) |
 | [003](specs/003-snuffler-character.md) | Snuffler as a 3D character, with a burrow icon | Built |
 | [004](specs/004-snuffler-motion-and-fur.md) | Physics swing, fur, messy burrow, rope | Built |

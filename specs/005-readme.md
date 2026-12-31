@@ -28,7 +28,7 @@
 | **Hooks are set up by hand** | A new user must copy a `hooks` block into their Claude Code settings. Easy to get wrong. | The README gives the steps. An installer is not in this spec. |
 | **The name** | "Hangabouts" is a working name. | Keep the "(Working name.)" line. |
 | **Motion wording** | The README can't say "2–3 swings" until Spec 004's damping and arm swap are decided. | Describe the behaviour without numbers: "drops down, swings, then hangs holding a sign". **Mark to confirm.** |
-| **Has Spec 001 been run?** | `results/` holds only the template. The status table needs the true state. | **Mark to confirm** before the rewrite. |
+| **Has Spec 001 been run?** | The status table needs the true state. | In part, on 2026-12-30. A3 and A4 are left. |
 
 ## Who reads it
 

@@ -9,7 +9,7 @@ Hangabouts: animated creatures in the macOS menu bar that show the status of AI 
 ## Where things stand
 
 - Each spec's header holds its true state. `README.md` has the summary table. Update both in the same pull request when a milestone merges.
-- Next up: Spec 001's test run, then Spec 002 M5.
+- Next up: Spec 001's scenarios A3 and A4, which need real windows. Then Spec 002 M5.
 - Follow `specs/005-readme.md` when you edit the README.
 
 ## Working on the app
